@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NumCheck</title>
+<style>
+:root{--bg:#07090c;--card:#0f1318;--line:#1c2530;--g:#00ff66;--c:#00d4ff;--t:#d7dde5;--m:#7d8896;--r:#ff4d5e;--gold:#ffc83d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font-family:ui-monospace,Menlo,Consolas,monospace;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:20px;letter-spacing:2px;color:var(--g);text-shadow:0 0 10px #00ff6655}h1 span{color:var(--c)}
+.st{font-size:12px;color:var(--m)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--m);margin-right:6px}.dot.ok{background:var(--g);box-shadow:0 0 8px var(--g)}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:12px 0;background:none;border:0;color:var(--m);font:inherit;font-size:12px;border-bottom:2px solid transparent}
+nav button.on{color:var(--c);border-color:var(--c)}
+main{padding:14px 16px 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--c);margin:0 0 6px}
+input,textarea,select{width:100%;background:#0a0d11;border:1px solid #1d3b4a;border-radius:10px;color:var(--t);font:inherit;font-size:16px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--c)}
+.btn{width:100%;margin-top:12px;padding:13px;border-radius:10px;border:1px solid var(--g);background:#00ff6614;color:var(--g);font:inherit;font-size:15px}
+.btn.s{width:auto;padding:8px 12px;font-size:12px;margin:0;border-color:var(--c);color:var(--c);background:#00d4ff14}
+.btn.d{border-color:var(--r);color:var(--r);background:#ff4d5e14}
+.btn:disabled{opacity:.5}
+.two{display:flex;gap:8px}.two .btn{margin-top:12px}
+.log{background:#05070a;border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:12px;font-size:13px;color:var(--g);display:none;white-space:pre-wrap}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.row:last-child{border:0}.row b{color:var(--m);font-weight:400}.row span{text-align:right;word-break:break-all}
+.ok{color:var(--g)}.bad{color:var(--r)}.pro{color:var(--gold)}
+pre{margin:0;white-space:pre-wrap;word-break:break-all;font-size:12px;color:var(--g)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.hint{font-size:12px;color:var(--m);margin-top:8px;line-height:1.5}
+.item{padding:10px 0;border-bottom:1px dashed var(--line);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.item small{color:var(--m)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-size:12px}
+.badge.pro{border-color:var(--gold);color:var(--gold)}.badge.owner{border-color:var(--g);color:var(--g)}
+.bar{height:8px;background:#0a0d11;border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--c))}
+.lang button{margin-right:8px}
+#qrov{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9}
+#qrov video{width:86%;max-width:420px;border:2px solid var(--g);border-radius:14px}
+</style></head><body>
+<header><h1>NUM<span>CHECK</span></h1><div class="st"><i class="dot" id="dot"></i><span id="stt">-</span></div></header>
+<nav id="nav"><button data-t="scan" class="on" data-i="tScan"></button><button data-t="bulk" data-i="tBulk"></button><button data-t="hist" data-i="tHist"></button><button data-t="usage" data-i="tUsage"></button><button data-t="set" data-i="tSet"></button></nav>
+<main>
+<section id="scan" class="on">
+ <div class="card"><label data-i="mobile"></label>
+ <input id="num" inputmode="tel" placeholder="9876543210 / +14155552671" maxlength="20">
+ <button class="btn" id="go" data-i="scanBtn"></button>
+ <button class="btn s" id="qr" style="margin-top:10px" data-i="qr"></button>
+ <div class="log" id="log"></div></div>
+ <div id="res"></div>
+</section>
+<section id="bulk">
+ <div class="card"><label data-i="bulkLbl"></label><textarea id="bnums"></textarea>
+ <button class="btn" id="bgo" data-i="bulkBtn"></button><div class="log" id="blog"></div></div>
+ <div id="bres"></div>
+</section>
+<section id="hist"><div class="card"><div class="top"><label style="margin:0" data-i="recent"></label><button class="btn s" id="hclr" data-i="clear"></button></div><div id="hl"></div></div></section>
+<section id="usage">
+ <div class="card"><div class="top"><label style="margin:0" data-i="yourPlan"></label><button class="btn s" id="uref" data-i="refresh"></button></div><div id="ubox"></div></div>
+ <div id="owner" style="display:none">
+  <div class="card" id="newk" style="display:none;border-color:var(--gold)"><label data-i="newKey"></label><pre id="newkv"></pre><button class="btn s" id="newkc" style="margin-top:8px" data-i="copy"></button></div>
+  <div class="card"><label data-i="mkKey"></label>
+   <input id="kn" placeholder="Name" style="margin-bottom:8px"><div class="two"><select id="kp"><option>free</option><option>pro</option></select><input id="kd" type="number" placeholder="Days"></div>
+   <button class="btn" id="kgo" data-i="create"></button></div>
+  <div class="card"><label data-i="keys"></label><div id="kl"></div></div>
+ </div>
+</section>
+<section id="set">
+ <div class="card"><label>API URL</label><input id="url" placeholder="http://localhost:3000 / https://your-api.com" autocapitalize="off">
+ <label style="margin-top:12px">API key (x-api-key)</label><input id="key" type="password" placeholder="nc_..." autocapitalize="off">
+ <button class="btn" id="save" data-i="saveTest"></button>
+ <div class="hint" data-i="hint"></div></div>
+ <div class="card"><label data-i="language"></label><div class="lang"><button class="btn s" id="len">English</button><button class="btn s" id="lhi">Hindi</button></div></div>
+</section>
+</main>
+<div id="qrov"><video id="qrv" playsinline muted></video><button class="btn s" id="qrx" data-i="cancel"></button></div>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const I={
+en:{tScan:'Scan',tBulk:'Bulk',tHist:'History',tUsage:'Usage',tSet:'Settings',mobile:'Mobile number',scanBtn:'Scan Number',qr:'Scan QR with camera',bulkLbl:'Numbers (max 20, one per line)',bulkBtn:'Scan All',recent:'Recent scans',clear:'Clear',yourPlan:'Your plan',refresh:'Refresh',newKey:'New key (copy now, shown once)',mkKey:'Create customer key',create:'Create key',keys:'Customer keys',saveTest:'Save & Test',hint:'API on the same phone (Termux): http://localhost:3000. Hosted API: its full URL. The key stays only on this phone.',language:'Language',copy:'Copy',copied:'Copied',cancel:'Cancel',share:'Share CSV',copyCsv:'Copy CSV',copyJson:'Copy JSON',
+ num:'Number',valid:'Valid',possible:'Possible',country:'Country',type:'Line type',carrier:'Carrier',tz:'Timezone',intl:'International',natl:'National',spam:'Spam score',flags:'Flags',wa:'WhatsApp',tg:'Telegram',yes:'yes',no:'no',none:'none',na:'not available',pro:'Pro only',
+ notconn:'not connected',conn:'connected',err:'error',offline:'offline',enterNum:'Enter a valid number',enterNums:'Enter numbers',max20:'Max 20 numbers',noHist:'No history yet.',used:'used today',left:'left',expires:'Expires',unl:'unlimited',dups:'Duplicates removed',noqr:'QR scan is not supported on this device',nocam:'Camera permission denied',needUrl:'Set the API URL in Settings',timeout:'Timeout: no reply from API',tested:'Connected',failed:'Test failed',revoke:'Revoke',rotate:'Rotate',rotConfirm:'The old key will stop working. Continue?',noKeys:'No keys yet.',revoked:'REVOKED',today:'today'},
+hi:{tScan:'Scan',tBulk:'Bulk',tHist:'History',tUsage:'Usage',tSet:'Settings',mobile:'Mobile number',scanBtn:'Number Scan Karo',qr:'Camera se QR scan karo',bulkLbl:'Numbers (max 20, ek line mein ek)',bulkBtn:'Sab Scan Karo',recent:'Pichle scans',clear:'Saaf karo',yourPlan:'Aapka plan',refresh:'Refresh',newKey:'Nayi key (abhi copy karo, ek hi baar dikhegi)',mkKey:'Customer key banao',create:'Key banao',keys:'Customer keys',saveTest:'Save aur Test',hint:'API usi phone par (Termux): http://localhost:3000. Hosted API ka poora URL daalo. Key sirf is phone mein rehti hai.',language:'Bhasha',copy:'Copy',copied:'Copy ho gaya',cancel:'Cancel',share:'CSV Share',copyCsv:'CSV Copy',copyJson:'JSON Copy',
+ num:'Number',valid:'Valid',possible:'Possible',country:'Desh',type:'Line type',carrier:'Carrier',tz:'Timezone',intl:'International',natl:'National',spam:'Spam score',flags:'Flags',wa:'WhatsApp',tg:'Telegram',yes:'haan',no:'nahi',none:'koi nahi',na:'uplabdh nahi',pro:'Sirf Pro',
+ notconn:'connect nahi',conn:'connected',err:'error',offline:'offline',enterNum:'Sahi number daalo',enterNums:'Numbers daalo',max20:'Max 20 numbers',noHist:'Abhi koi history nahi.',used:'aaj use hue',left:'bache',expires:'Khatam hoga',unl:'unlimited',dups:'Duplicate hataye',noqr:'Is device par QR scan support nahi hai',nocam:'Camera ki permission nahi mili',needUrl:'Settings mein API URL daalo',timeout:'Timeout: API se jawab nahi aaya',tested:'Connected',failed:'Test fail',revoke:'Revoke',rotate:'Rotate',rotConfirm:'Purani key band ho jayegi. Aage badhein?',noKeys:'Abhi koi key nahi.',revoked:'REVOKED',today:'aaj'}};
+let LG=store.get('lang','en');
+const t=k=>(I[LG]&&I[LG][k])||I.en[k]||k;
+function applyLang(){document.documentElement.lang=LG;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i))}
+let cfg={url:store.get('url',''),key:store.get('key','')};
+$('url').value=cfg.url;$('key').value=cfg.key;
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined&&txt!==null)e.textContent=txt;return e}
+function tab(n){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===n));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===n));if(n==='hist')renderHist();if(n==='usage')loadUsage()}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+function setStatus(ok,k){$('dot').className='dot'+(ok?' ok':'');$('stt').textContent=t(k)}
+
+async function api(path,opt={}){
+ if(!cfg.url)throw new Error(t('needUrl'));
+ const ctl=new AbortController();const tm=setTimeout(()=>ctl.abort(),12000);
+ try{
+  const r=await fetch(cfg.url.replace(/\/+$/,'')+path,{...opt,signal:ctl.signal,headers:{'Content-Type':'application/json','x-api-key':cfg.key,...(opt.headers||{})}});
+  const j=await r.json().catch(()=>({success:false,error:'Bad response'}));
+  if(!r.ok||j.success===false)throw new Error(j.error||('HTTP '+r.status));
+  return j;
+ }catch(e){throw new Error(e.name==='AbortError'?t('timeout'):e.message)}
+ finally{clearTimeout(tm)}
+}
+function copy(text,btn){
+ const done=()=>{if(btn){const o=btn.textContent;btn.textContent=t('copied');setTimeout(()=>btn.textContent=o,1200)}};
+ const fb=()=>{const a=document.createElement('textarea');a.value=text;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove();done()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,fb);else fb();
+}
+async function shareText(title,text,btn){
+ try{const S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(S){await S.share({title:title,text:text,dialogTitle:title});return}}catch(e){}
+ try{if(navigator.share){await navigator.share({title:title,text:text});return}}catch(e){}
+ copy(text,btn);
+}
+async function animate(box,lines){box.style.display='block';box.textContent='';for(const l of lines){box.textContent+='> '+l+'\n';await new Promise(r=>setTimeout(r,250))}}
+
+function resultCard(d){
+ const c=el('div','card');
+ if(!d.e164){c.appendChild(el('div','bad',d.message||t('enterNum')));return c}
+ const L=d.lockedFields||[];
+ const lock=(f,v)=>L.includes(f)?[t('pro'),'pro']:[v];
+ const rows=[[t('num'),d.e164],[t('valid'),d.valid?t('yes'):t('no'),d.valid?'ok':'bad'],[t('possible'),d.possible?t('yes'):t('no')],
+  [t('country'),(d.country||'?')+' ('+d.countryCallingCode+')'],[t('type'),d.lineType],
+  [t('carrier'),...(d.carrier?[d.carrier.name+(d.carrier.circle?', '+d.carrier.circle:'')+' (approx.)']:lock('carrier',t('na')))],
+  [t('tz'),...(d.timezone?[d.timezone]:lock('timezone','-'))],[t('intl'),d.international],[t('natl'),d.national],
+  [t('spam'),...(d.spamScore==null?lock('spamScore','-'):[d.spamScore+'/100',d.spamScore>=40?'bad':'ok'])],
+  [t('flags'),...(d.patternFlags?[d.patternFlags.length?d.patternFlags.join(', '):t('none')]:lock('patternFlags','-'))],
+  [t('wa'),...(d.whatsappLink?[d.whatsappLink]:lock('whatsappLink','-'))],[t('tg'),...(d.telegramLink?[d.telegramLink]:lock('telegramLink','-'))]];
+ rows.forEach(([k,v,cl])=>{const r=el('div','row');r.appendChild(el('b','',k));r.appendChild(el('span',cl||'',v));c.appendChild(r)});
+ return c;
+}
+function jsonCard(obj){
+ const c=el('div','card');const top=el('div','top');top.appendChild(el('label','','JSON'));
+ const b=el('button','btn s',t('copyJson'));const txt=JSON.stringify(obj,null,2);b.onclick=()=>copy(txt,b);top.appendChild(b);
+ c.appendChild(top);c.appendChild(el('pre','',txt));return c;
+}
+function addHist(d){
+ if(!d||!d.e164)return;
+ let h=[];try{h=JSON.parse(store.get('hist','[]'))}catch(e){}
+ h.unshift({n:d.e164,v:d.valid,t:new Date().toLocaleString()});
+ store.set('hist',JSON.stringify(h.slice(0,30)));
+}
+function renderHist(){
+ const box=$('hl');box.textContent='';
+ let h=[];try{h=JSON.parse(store.get('hist','[]'))}catch(e){}
+ if(!h.length){box.appendChild(el('div','hint',t('noHist')));return}
+ h.forEach(x=>{const i=el('div','item');i.appendChild(el('span','',x.n));i.appendChild(el('small','',x.t));
+  i.onclick=()=>{$('num').value=x.n;tab('scan');$('go').click()};box.appendChild(i)});
+}
+$('hclr').onclick=()=>{store.set('hist','[]');renderHist()};
+
+$('go').onclick=async()=>{
+ const n=$('num').value.trim();const res=$('res');res.textContent='';
+ if(n.replace(/\D/g,'').length<6){res.appendChild(el('div','card bad',t('enterNum')));return}
+ $('go').disabled=true;
+ try{
+  const anim=animate($('log'),['Initializing scan...','Fetching data...','Parsing response...']);
+  const j=await api('/v1/scan?number='+encodeURIComponent(n));await anim;
+  addHist(j.data);res.appendChild(resultCard(j.data));res.appendChild(jsonCard(j));setStatus(true,'conn');
+ }catch(e){res.appendChild(el('div','card bad',e.message));setStatus(false,'err')}
+ $('go').disabled=false;
+};
+$('num').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+
+$('bgo').onclick=async()=>{
+ const nums=$('bnums').value.split(/[\s,;]+/).filter(Boolean);const res=$('bres');res.textContent='';
+ if(!nums.length){res.appendChild(el('div','card bad',t('enterNums')));return}
+ if(nums.length>20){res.appendChild(el('div','card bad',t('max20')));return}
+ $('bgo').disabled=true;
+ try{
+  await animate($('blog'),['Sending '+nums.length+' numbers...']);
+  const j=await api('/v1/bulk',{method:'POST',body:JSON.stringify({numbers:nums})});
+  const rows=['input,e164,valid,country,lineType,carrier,spamScore,flags'];
+  const c=el('div','card');
+  j.data.forEach(d=>{
+   const r=el('div','row');r.appendChild(el('b','',d.e164||d.input));r.appendChild(el('span',d.valid?'ok':'bad',d.valid?(d.country||'')+' · '+d.lineType+(d.spamScore!=null?' · '+d.spamScore:''):t('no')));c.appendChild(r);
+   rows.push([d.input,d.e164||'',d.valid,d.country||'',d.lineType||'',d.carrier?d.carrier.name:'',d.spamScore==null?'':d.spamScore,(d.patternFlags||[]).join('|')].join(','));addHist(d);
+  });
+  if(j.duplicatesRemoved)c.appendChild(el('div','hint',t('dups')+': '+j.duplicatesRemoved));
+  const csv=rows.join('\n'),two=el('div','two');
+  const b1=el('button','btn',t('copyCsv'));b1.onclick=()=>copy(csv,b1);
+  const b2=el('button','btn',t('share'));b2.onclick=()=>shareText('numcheck.csv',csv,b2);
+  two.appendChild(b1);two.appendChild(b2);c.appendChild(two);res.appendChild(c);setStatus(true,'conn');
+ }catch(e){res.appendChild(el('div','card bad',e.message));setStatus(false,'err')}
+ $('bgo').disabled=false;
+};
+
+// ----- QR scan (needs BarcodeDetector + camera) -----
+function extractNum(s){s=String(s);let m=/(?:tel:|wa\.me\/|t\.me\/\+?|phone=)(\+?\d{6,15})/i.exec(s);if(m)return m[1];m=/^\+?[\d\s-]{7,16}$/.exec(s.trim());return m?s.trim():null}
+$('qr').onclick=async()=>{
+ if(!('BarcodeDetector' in window)){alert(t('noqr'));return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){alert(t('nocam'));return}
+ const v=$('qrv'),ov=$('qrov');v.srcObject=stream;ov.style.display='flex';try{await v.play()}catch(e){}
+ const det=new BarcodeDetector({formats:['qr_code']});let stop=false;
+ const close=()=>{stop=true;stream.getTracks().forEach(x=>x.stop());ov.style.display='none'};
+ $('qrx').onclick=close;
+ (async function loop(){if(stop)return;try{const r=await det.detect(v);if(r.length){const m=extractNum(r[0].rawValue);if(m){close();$('num').value=m;$('go').click();return}}}catch(e){}setTimeout(loop,300)})();
+};
+
+// ----- usage + owner key manager -----
+async function loadUsage(){
+ const box=$('ubox');box.textContent='';
+ try{
+  const j=await api('/v1/usage');const num=typeof j.dailyLimit==='number';
+  const top=el('div','top');top.appendChild(el('span','badge '+(j.plan==='pro'?'pro':j.plan==='owner'?'owner':''),j.plan.toUpperCase()));top.appendChild(el('small','',j.name||''));box.appendChild(top);
+  if(num){const bar=el('div','bar');const i=el('i');i.style.width=Math.min(100,Math.round(j.usedToday/j.dailyLimit*100))+'%';bar.appendChild(i);box.appendChild(bar)}
+  box.appendChild(el('div','row',''));box.lastChild.appendChild(el('b','',j.usedToday+' '+t('used')));box.lastChild.appendChild(el('span','',num?j.remainingToday+' '+t('left')+' / '+j.dailyLimit:t('unl')));
+  if(j.expires){const r=el('div','row');r.appendChild(el('b','',t('expires')));r.appendChild(el('span','',j.expires));box.appendChild(r)}
+  setStatus(true,'conn');
+  const own=j.plan==='owner';$('owner').style.display=own?'block':'none';if(own)loadKeys();
+ }catch(e){box.appendChild(el('div','bad',e.message));$('owner').style.display='none';setStatus(false,'err')}
+}
+$('uref').onclick=loadUsage;
+function showNew(k){$('newk').style.display='block';$('newkv').textContent=k}
+$('newkc').onclick=()=>copy($('newkv').textContent,$('newkc'));
+async function loadKeys(){
+ const box=$('kl');box.textContent='';
+ try{
+  const j=await api('/v1/admin/keys');
+  if(!j.keys.length){box.appendChild(el('div','hint',t('noKeys')));return}
+  j.keys.forEach(k=>{
+   const it=el('div','item');const left=el('div');
+   const nm=el('div','',k.name+' · '+k.plan.toUpperCase());if(k.revoked)nm.appendChild(el('span','bad',' '+t('revoked')));left.appendChild(nm);
+   left.appendChild(el('small','',k.prefix+' · '+t('today')+' '+k.usedToday));it.appendChild(left);
+   const a=el('div');
+   const rv=el('button','btn s '+(k.revoked?'':'d'),t('revoke'));rv.onclick=async()=>{try{await api('/v1/admin/keys/update',{method:'POST',body:JSON.stringify({id:k.id,revoked:!k.revoked})});loadKeys()}catch(e){alert(e.message)}};
+   const ro=el('button','btn s',t('rotate'));ro.style.marginLeft='6px';ro.onclick=async()=>{if(!confirm(t('rotConfirm')))return;try{const r=await api('/v1/admin/keys/rotate',{method:'POST',body:JSON.stringify({id:k.id})});showNew(r.key);loadKeys()}catch(e){alert(e.message)}};
+   a.appendChild(rv);a.appendChild(ro);it.appendChild(a);box.appendChild(it);
+  });
+ }catch(e){box.appendChild(el('div','bad',e.message))}
+}
+$('kgo').onclick=async()=>{
+ try{const r=await api('/v1/admin/keys',{method:'POST',body:JSON.stringify({name:$('kn').value||'user',plan:$('kp').value,days:$('kd').value})});showNew(r.key);$('kn').value='';loadKeys()}catch(e){alert(e.message)}
+};
+
+// ----- settings -----
+$('save').onclick=async()=>{
+ cfg={url:$('url').value.trim(),key:$('key').value.trim()};
+ if(cfg.url&&!/^https?:\/\//i.test(cfg.url)){alert('URL: http:// or https://');return}
+ store.set('url',cfg.url);store.set('key',cfg.key);
+ try{await api('/v1/usage');setStatus(true,'conn');alert(t('tested'))}
+ catch(e){setStatus(false,'err');alert(t('failed')+': '+e.message)}
+};
+function setLang(l){LG=l;store.set('lang',l);applyLang();setStatus($('dot').classList.contains('ok'),$('dot').classList.contains('ok')?'conn':'notconn')}
+$('len').onclick=()=>setLang('en');$('lhi').onclick=()=>setLang('hi');
+applyLang();setStatus(false,'notconn');
+if(cfg.url)api('/health').then(()=>setStatus(true,'conn')).catch(()=>setStatus(false,'offline'));
+else tab('set');
+</script></body></html>
